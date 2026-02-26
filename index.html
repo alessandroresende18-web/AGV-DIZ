@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>AGV DIZ</title>
+
+<style>
+body {
+    background-color: #0d1117;
+    color: #00ff88;
+    font-family: "Courier New", monospace;
+    margin: 0;
+}
+
+header {
+    padding: 20px;
+    font-size: 28px;
+    border-bottom: 1px solid #00ff88;
+}
+
+.container {
+    width: 600px;
+    margin: 20px auto;
+}
+
+input, textarea {
+    width: 100%;
+    background: #161b22;
+    border: 1px solid #00ff88;
+    color: #00ff88;
+    padding: 10px;
+    margin-top: 10px;
+    font-family: monospace;
+}
+
+button {
+    background: black;
+    color: #00ff88;
+    border: 1px solid #00ff88;
+    padding: 8px 15px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00ff88;
+    color: black;
+}
+
+.post {
+    border: 1px solid #00ff88;
+    padding: 15px;
+    margin-top: 20px;
+    background: #161b22;
+}
+
+.truck-btn {
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.truck-btn.liked {
+    text-shadow: 0 0 10px yellow;
+    color: yellow;
+}
+
+.comment {
+    margin-left: 15px;
+    font-size: 14px;
+    margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+> AGV DIZ _
+</header>
+
+<div class="container">
+
+<input type="text" id="username" placeholder="Digite seu nome de usuário...">
+
+<textarea id="postText" rows="3" placeholder="Digite sua frase..."></textarea>
+<button onclick="addPost()">POSTAR</button>
+
+<div id="feed"></div>
+
+</div>
+
+<script>
+let posts = JSON.parse(localStorage.getItem("agv_posts")) || [];
+
+function savePosts() {
+    localStorage.setItem("agv_posts", JSON.stringify(posts));
+}
+
+function renderPosts() {
+    const feed = document.getElementById("feed");
+    feed.innerHTML = "";
+
+    posts.slice().reverse().forEach((post, index) => {
+        const postDiv = document.createElement("div");
+        postDiv.className = "post";
+
+        postDiv.innerHTML = `
+            <strong>@${post.username}</strong>
+            <p>${post.text}</p>
+
+            <span class="truck-btn ${post.liked ? 'liked' : ''}" 
+            onclick="toggleLike(${index})">🚚</span>
+            ${post.likes} likes
+
+            <br><br>
+            <input type="text" placeholder="Comentar..." 
+            onkeypress="addComment(event, ${index}, this)">
+            <div>
+                ${post.comments.map(c => `<div class="comment">💬 ${c}</div>`).join("")}
+            </div>
+        `;
+
+        feed.appendChild(postDiv);
+    });
+}
+
+function addPost() {
+    const username = document.getElementById("username").value;
+    const text = document.getElementById("postText").value;
+
+    if (username === "" || text === "") {
+        alert("Preencha o nome e a frase!");
+        return;
+    }
+
+    posts.push({
+        username,
+        text,
+        likes: 0,
+        liked: false,
+        comments: []
+    });
+
+    savePosts();
+    renderPosts();
+    document.getElementById("postText").value = "";
+}
+
+function toggleLike(index) {
+    posts[index].liked = !posts[index].liked;
+    posts[index].likes += posts[index].liked ? 1 : -1;
+
+    savePosts();
+    renderPosts();
+}
+
+function addComment(event, index, input) {
+    if (event.key === "Enter" && input.value !== "") {
+        posts[index].comments.push(input.value);
+        savePosts();
+        renderPosts();
+    }
+}
+
+renderPosts();
+</script>
+
+</body>
+</html>
